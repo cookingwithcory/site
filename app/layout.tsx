@@ -16,16 +16,28 @@ const oswald = Oswald({
   subsets: ["latin"],
 });
 
+// Vercel sets this to the production domain, so link previews get full addresses.
+const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : "http://localhost:3000";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "Cooking With Cory",
   description: "Cory's recipes and cooking videos",
+  openGraph: {
+    type: "website",
+    siteName: "Cooking With Cory",
+    title: "Cooking With Cory",
+    description: "Cory's recipes and cooking videos",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geistSans.variable} ${oswald.variable} antialiased`}>
       <body className="flex min-h-screen flex-col bg-white font-sans text-navy">
-        <header className="border-b-4 border-silver bg-navy text-white">
+        <header className="border-b-4 border-silver bg-navy text-white print:hidden">
           <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-5">
             <Link href="/" className="font-display text-3xl font-bold uppercase tracking-wider sm:text-4xl">
               Cooking With Cory
@@ -45,8 +57,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <AdminLink href="/admin">Add recipe</AdminLink>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10">{children}</main>
-        <footer className="border-t border-silver">
+        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 print:max-w-none print:p-0">{children}</main>
+        <footer className="border-t border-silver print:hidden">
           <div className="mx-auto flex max-w-5xl justify-between px-4 py-6 text-sm text-navy/70">
             <span>Cooking With Cory</span>
             <SignInOut />
