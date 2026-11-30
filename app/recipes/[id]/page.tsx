@@ -38,7 +38,14 @@ async function RecipeView({ params }: Pick<PageProps<"/recipes/[id]">, "params">
         <h1 className="font-display text-4xl font-bold sm:text-5xl">{recipe.title}</h1>
         <AdminLink href={`/admin/${recipe.id}`}>Edit</AdminLink>
       </div>
-      {recipe.description && <p className="mt-4 text-xl text-navy/80">{recipe.description}</p>}
+      {recipe.description && (
+        <>
+          <p className="mt-4 text-xl text-navy/80">{recipe.description}</p>
+          <a href="#recipe" className="button mt-5 inline-block">
+            Jump to recipe
+          </a>
+        </>
+      )}
       {facts.length > 0 && (
         <p className="mt-6 border-y border-silver py-3 text-sm font-semibold uppercase tracking-widest">
           {facts.join("  ·  ")}
@@ -63,7 +70,7 @@ async function RecipeView({ params }: Pick<PageProps<"/recipes/[id]">, "params">
         ))}
       </div>
 
-      <div className="mt-10 grid gap-10 md:grid-cols-3">
+      <div id="recipe" className="mt-10 grid scroll-mt-6 gap-10 md:grid-cols-3">
         <section className="self-start rounded-xl bg-silver/25 p-6">
           <h2 className="font-display text-2xl font-bold">Ingredients</h2>
           <ul className="mt-4 space-y-2">
