@@ -30,10 +30,12 @@ async function Recipes({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   if (q || tag) {
     return <Section title={`${recipes.length} found for "${q || tag}"`} recipes={recipes} />;
   }
+  const favorites = recipes.filter((recipe) => recipe.favorite);
   return (
     <>
       <Section title="Recent recipes" recipes={recipes.slice(0, RECENT_COUNT)} />
-      <Section title="Cory's favorites" recipes={recipes.filter((recipe) => recipe.favorite)} />
+      {/* Hidden until Cory ticks "One of my favorites" on at least one recipe. */}
+      {favorites.length > 0 && <Section title="Cory's favorites" recipes={favorites} />}
     </>
   );
 }
