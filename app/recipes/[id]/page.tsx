@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AdminLink } from "@/components/AdminLink";
+import { ShareButton } from "@/components/ShareButton";
 import { instagramEmbedUrl } from "@/lib/instagram";
 import { supabase, type Recipe } from "@/lib/supabase";
 
@@ -36,7 +37,10 @@ async function RecipeView({ params }: Pick<PageProps<"/recipes/[id]">, "params">
     <article className="text-lg">
       <div className="flex items-baseline justify-between gap-4">
         <h1 className="font-display text-4xl font-bold sm:text-5xl">{recipe.title}</h1>
-        <AdminLink href={`/admin/${recipe.id}`}>Edit</AdminLink>
+        <div className="flex gap-4">
+          <ShareButton title={recipe.title} />
+          <AdminLink href={`/admin/${recipe.id}`}>Edit</AdminLink>
+        </div>
       </div>
       {recipe.description && <p className="mt-4 text-xl text-navy/80">{recipe.description}</p>}
       {facts.length > 0 && (
