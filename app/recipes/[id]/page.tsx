@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AdminLink } from "@/components/AdminLink";
+import { CookMode } from "@/components/CookMode";
 import { PrintButton } from "@/components/PrintButton";
 import { ShareButton } from "@/components/ShareButton";
 import { instagramEmbedUrl } from "@/lib/instagram";
@@ -117,7 +118,12 @@ async function RecipeView({ params }: Pick<PageProps<"/recipes/[id]">, "params">
         ))}
       </div>
 
-      <div id="recipe" className="mt-10 grid scroll-mt-6 gap-10 md:grid-cols-3 print:mt-6 print:block">
+      {/* Jump to recipe lands here, so the Cook mode button is right at hand. */}
+      <div id="recipe" className="mt-10 scroll-mt-6 print:hidden">
+        <CookMode title={recipe.title} ingredients={lines(recipe.ingredients)} steps={lines(recipe.steps)} />
+      </div>
+
+      <div className="mt-8 grid gap-10 md:grid-cols-3 print:mt-6 print:block">
         <section className="self-start rounded-xl bg-silver/25 p-6 print:bg-transparent print:p-0">
           <h2 className="font-display text-2xl font-bold">Ingredients</h2>
           <ul className="mt-4 space-y-2">
