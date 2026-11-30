@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AdminLink } from "@/components/AdminLink";
+import { PrintButton } from "@/components/PrintButton";
 import { instagramEmbedUrl } from "@/lib/instagram";
 import { supabase, type Recipe } from "@/lib/supabase";
 
@@ -36,7 +37,10 @@ async function RecipeView({ params }: Pick<PageProps<"/recipes/[id]">, "params">
     <article className="text-lg">
       <div className="flex items-baseline justify-between gap-4">
         <h1 className="font-display text-4xl font-bold sm:text-5xl">{recipe.title}</h1>
-        <AdminLink href={`/admin/${recipe.id}`}>Edit</AdminLink>
+        <div className="flex gap-4 print:hidden">
+          <PrintButton />
+          <AdminLink href={`/admin/${recipe.id}`}>Edit</AdminLink>
+        </div>
       </div>
       {recipe.description && <p className="mt-4 text-xl text-navy/80">{recipe.description}</p>}
       {facts.length > 0 && (
@@ -44,7 +48,7 @@ async function RecipeView({ params }: Pick<PageProps<"/recipes/[id]">, "params">
           {facts.join("  ·  ")}
         </p>
       )}
-      <p className="mt-4 flex flex-wrap gap-2">
+      <p className="mt-4 flex flex-wrap gap-2 print:hidden">
         {recipe.tags.map((tag) => (
           <Link
             key={tag}
@@ -56,15 +60,15 @@ async function RecipeView({ params }: Pick<PageProps<"/recipes/[id]">, "params">
         ))}
       </p>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 print:hidden">
         {recipe.photos.map((photo) => (
           // eslint-disable-next-line @next/next/no-img-element
           <img key={photo} src={photo} alt={recipe.title} className="w-full rounded-xl border border-silver" />
         ))}
       </div>
 
-      <div className="mt-10 grid gap-10 md:grid-cols-3">
-        <section className="self-start rounded-xl bg-silver/25 p-6">
+      <div className="mt-10 grid gap-10 md:grid-cols-3 print:mt-6 print:block">
+        <section className="self-start rounded-xl bg-silver/25 p-6 print:bg-transparent print:p-0">
           <h2 className="font-display text-2xl font-bold">Ingredients</h2>
           <ul className="mt-4 space-y-2">
             {lines(recipe.ingredients).map((line, index) => (
@@ -73,12 +77,12 @@ async function RecipeView({ params }: Pick<PageProps<"/recipes/[id]">, "params">
           </ul>
         </section>
 
-        <section className="md:col-span-2">
+        <section className="md:col-span-2 print:mt-6">
           <h2 className="heading">Directions</h2>
           <ol className="mt-4 space-y-5">
             {lines(recipe.steps).map((line, index) => (
               <li key={index} className="flex gap-4">
-                <span aria-hidden className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-navy font-semibold text-white">
+                <span aria-hidden className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-navy font-semibold text-white print:border print:border-navy print:bg-transparent print:text-navy">
                   {index + 1}
                 </span>
                 <span className="pt-1">{line}</span>
@@ -89,7 +93,7 @@ async function RecipeView({ params }: Pick<PageProps<"/recipes/[id]">, "params">
       </div>
 
       {embedUrl && (
-        <section className="mt-12">
+        <section className="mt-12 print:hidden">
           <h2 className="heading">Watch Cory make it</h2>
           <iframe
             src={embedUrl}
