@@ -19,3 +19,14 @@
 .heading {
   @apply flex items-center gap-4 font-display text-2xl font-semibold uppercase tracking-wide after:h-px after:flex-1 after:bg-silver;
 }
+
+@media print {
+  @page {
+    margin: 1.5cm;
+  }
+
+  /* Keep each step and ingredient whole across a page break. */
+  li {
+    break-inside: avoid;
+  }
+}
