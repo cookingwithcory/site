@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AdminLink } from "@/components/AdminLink";
+import { CookMode } from "@/components/CookMode";
 import { instagramEmbedUrl } from "@/lib/instagram";
 import { supabase, type Recipe } from "@/lib/supabase";
 
@@ -63,7 +64,11 @@ async function RecipeView({ params }: Pick<PageProps<"/recipes/[id]">, "params">
         ))}
       </div>
 
-      <div className="mt-10 grid gap-10 md:grid-cols-3">
+      <div className="mt-10">
+        <CookMode title={recipe.title} ingredients={lines(recipe.ingredients)} steps={lines(recipe.steps)} />
+      </div>
+
+      <div className="mt-8 grid gap-10 md:grid-cols-3">
         <section className="self-start rounded-xl bg-silver/25 p-6">
           <h2 className="font-display text-2xl font-bold">Ingredients</h2>
           <ul className="mt-4 space-y-2">
