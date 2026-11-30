@@ -1,9 +1,40 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AdminLink } from "@/components/AdminLink";
 import { instagramEmbedUrl } from "@/lib/instagram";
 import { supabase, type Recipe } from "@/lib/supabase";
+
+/** Title, description and first photo for link previews in texts, Facebook and other apps. */
+export async function generateMetadata({ params }: PageProps<"/recipes/[id]">): Promise<Metadata> {
+  const { id } = await params;
+  const { data } = await supabase.from("recipes").select("title, description, photos").eq("id", id).maybeSingle();
+  if (!data) {
+    return {};
+  }
+  const recipe = data as Pick<Recipe, "title" | "description" | "photos">;
+  const description = recipe.description ?? `${recipe.title}, a recipe from Cooking With Cory`;
+  const images = recipe.photos[0] ? [{ url: recipe.photos[0], alt: recipe.title }] : undefined;
+  return {
+    title: `${recipe.title} | Cooking With Cory`,
+    description,
+    openGraph: {
+      type: "article",
+      siteName: "Cooking With Cory",
+      title: recipe.title,
+      description,
+      url: `/recipes/${id}`,
+      images,
+    },
+    twitter: {
+      card: images ? "summary_large_image" : "summary",
+      title: recipe.title,
+      description,
+      images: images?.map((image) => image.url),
+    },
+  };
+}
 
 export default function RecipePage({ params }: PageProps<"/recipes/[id]">) {
   return (
