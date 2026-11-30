@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AdminLink } from "@/components/AdminLink";
 import { PrintButton } from "@/components/PrintButton";
+import { ShareButton } from "@/components/ShareButton";
 import { instagramEmbedUrl } from "@/lib/instagram";
+import { jsonLd, recipeSchema } from "@/lib/recipeSchema";
 import { supabase, type Recipe } from "@/lib/supabase";
 
 export default function RecipePage({ params }: PageProps<"/recipes/[id]">) {
@@ -13,6 +15,11 @@ export default function RecipePage({ params }: PageProps<"/recipes/[id]">) {
     </Suspense>
   );
 }
+
+// Vercel sets this to the production domain. Search engines want full addresses in recipe data.
+const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : "http://localhost:3000";
 
 function lines(text: string): string[] {
   return text.split("\n").map((line) => line.trim()).filter(Boolean);
@@ -35,14 +42,26 @@ async function RecipeView({ params }: Pick<PageProps<"/recipes/[id]">, "params">
 
   return (
     <article className="text-lg">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(recipeSchema(recipe, `${siteUrl}/recipes/${recipe.id}`, embedUrl)) }}
+      />
       <div className="flex items-baseline justify-between gap-4">
         <h1 className="font-display text-4xl font-bold sm:text-5xl">{recipe.title}</h1>
         <div className="flex gap-4 print:hidden">
+          <ShareButton title={recipe.title} />
           <PrintButton />
           <AdminLink href={`/admin/${recipe.id}`}>Edit</AdminLink>
         </div>
       </div>
-      {recipe.description && <p className="mt-4 text-xl text-navy/80">{recipe.description}</p>}
+      {recipe.description && (
+        <>
+          <p className="mt-4 text-xl text-navy/80">{recipe.description}</p>
+          <a href="#recipe" className="button mt-5 inline-block print:hidden">
+            Jump to recipe
+          </a>
+        </>
+      )}
       {facts.length > 0 && (
         <p className="mt-6 border-y border-silver py-3 text-sm font-semibold uppercase tracking-widest">
           {facts.join("  ·  ")}
@@ -67,7 +86,7 @@ async function RecipeView({ params }: Pick<PageProps<"/recipes/[id]">, "params">
         ))}
       </div>
 
-      <div className="mt-10 grid gap-10 md:grid-cols-3 print:mt-6 print:block">
+      <div id="recipe" className="mt-10 grid scroll-mt-6 gap-10 md:grid-cols-3 print:mt-6 print:block">
         <section className="self-start rounded-xl bg-silver/25 p-6 print:bg-transparent print:p-0">
           <h2 className="font-display text-2xl font-bold">Ingredients</h2>
           <ul className="mt-4 space-y-2">
