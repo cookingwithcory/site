@@ -16,9 +16,21 @@ const oswald = Oswald({
   subsets: ["latin"],
 });
 
+// Vercel sets this to the production domain, so link previews get full addresses.
+const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : "http://localhost:3000";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "Cooking With Cory",
   description: "Cory's recipes and cooking videos",
+  openGraph: {
+    type: "website",
+    siteName: "Cooking With Cory",
+    title: "Cooking With Cory",
+    description: "Cory's recipes and cooking videos",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
