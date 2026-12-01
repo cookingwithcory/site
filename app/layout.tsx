@@ -61,7 +61,24 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <footer className="border-t border-silver print:hidden">
           <div className="mx-auto flex max-w-5xl justify-between px-4 py-6 text-sm text-navy/70">
             <span>Cooking With Cory</span>
-            <SignInOut />
+            <div className="flex items-center gap-6">
+              <a
+                href="https://www.instagram.com/coryunhski/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 hover:text-navy hover:underline"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="5" />
+                  <circle cx="12" cy="12" r="4" />
+                  <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                </svg>
+                <span>
+                  <span className="sr-only">Cory on Instagram, </span>@coryunhski
+                </span>
+              </a>
+              <SignInOut />
+            </div>
           </div>
         </footer>
         <Analytics />
