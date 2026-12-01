@@ -5,6 +5,7 @@ Recipe site with Instagram video players. Next.js on Vercel, Supabase for data, 
 ## Setup
 
 1. Create a Supabase project. Run `supabase/schema.sql` in its SQL editor.
+   On an existing project, run any file in `supabase/migrations` that it doesn't have yet, oldest first.
 2. In Supabase, open Authentication, then Sign In / Providers, and turn off "Allow new users to sign up".
    The database lets every signed-in user edit recipes, so this step is required.
 3. In Authentication, then Users, add one user each for Cory and for you. Sign in uses an emailed link, so no password is needed.

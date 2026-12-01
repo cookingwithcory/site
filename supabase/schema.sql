@@ -24,5 +24,5 @@ create policy "signed-in writes" on recipes for all to authenticated using (true
 insert into storage.buckets (id, name, public) values ('photos', 'photos', true);
 create policy "signed-in uploads" on storage.objects for insert to authenticated with check (bucket_id = 'photos');
 
--- Added Dec 2026. On a database made before then, run this once:
--- alter table recipes add column video_thumbnail text;
+-- Changes after the first setup are in supabase/migrations. A new database needs none of them:
+-- this file already includes them.
