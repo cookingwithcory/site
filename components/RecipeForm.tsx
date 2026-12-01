@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { refreshRecipes } from "@/app/actions";
 import { instagramEmbedUrl } from "@/lib/instagram";
 import { supabase, type Recipe } from "@/lib/supabase";
 import { useSignedIn } from "@/lib/useSignedIn";
@@ -33,6 +34,18 @@ async function upload(file: File): Promise<string> {
     throw new Error(error.message);
   }
   return supabase.storage.from("photos").getPublicUrl(path).data.publicUrl;
+}
+
+/**
+ * Rebuilds the homepage and search after a save or delete. The recipe is already saved, so a failure here
+ * is not shown: the homepage catches up on its own within an hour.
+ */
+async function refreshHomepage(): Promise<void> {
+  try {
+    await refreshRecipes();
+  } catch {
+    // Nothing to do, see above.
+  }
 }
 
 function minutes(value: FormDataEntryValue | null): number | null {
@@ -85,6 +98,7 @@ export function RecipeForm({ recipe }: { recipe?: Recipe }) {
       if (saveError) {
         throw new Error(saveError.message);
       }
+      await refreshHomepage();
       router.push(`/recipes/${data.id}`);
     } catch (caught) {
       // The typed text stays in the form, so a failed save loses nothing.
@@ -103,6 +117,7 @@ export function RecipeForm({ recipe }: { recipe?: Recipe }) {
       setError(deleteError.message);
       return;
     }
+    await refreshHomepage();
     router.push("/");
   }
 

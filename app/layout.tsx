@@ -42,7 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Link href="/" className="font-display text-3xl font-bold uppercase tracking-wider sm:text-4xl">
               Cooking With Cory
             </Link>
-            <form action="/" role="search" className="ml-auto flex min-w-48 flex-1 gap-2 sm:max-w-sm">
+            <form action="/search" role="search" className="ml-auto flex min-w-48 flex-1 gap-2 sm:max-w-sm">
               <input
                 name="q"
                 type="search"

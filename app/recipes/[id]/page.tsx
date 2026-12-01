@@ -103,7 +103,7 @@ async function RecipeView({ params }: Pick<PageProps<"/recipes/[id]">, "params">
         {recipe.tags.map((tag) => (
           <Link
             key={tag}
-            href={`/?tag=${encodeURIComponent(tag)}`}
+            href={`/search?tag=${encodeURIComponent(tag)}`}
             className="rounded-full border border-silver px-3 py-1 text-sm hover:bg-navy hover:text-white"
           >
             {tag}
