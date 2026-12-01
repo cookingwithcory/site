@@ -4,12 +4,12 @@ import type { Recipe } from "@/lib/supabase";
 
 export function RecipeGrid({ title, recipes }: { title: string; recipes: Recipe[] }) {
   return (
-      <section className="mb-12">
-        <h2 className="heading mb-5">{title}</h2>
-        {recipes.length === 0 && <p className="text-navy/70">No recipes here yet.</p>}
-        <ul className="grid gap-6 sm:grid-cols-2 md:grid-cols-3">
-          {recipes.map((recipe) => {
-            const cover = coverPhoto(recipe);
+    <section className="mb-12">
+      <h2 className="heading mb-5">{title}</h2>
+      {recipes.length === 0 && <p className="text-navy/70">No recipes here yet.</p>}
+      <ul className="grid gap-6 sm:grid-cols-2 md:grid-cols-3">
+        {recipes.map((recipe) => {
+          const cover = coverPhoto(recipe);
           return (
             <li key={recipe.id}>
               <Link
