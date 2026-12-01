@@ -1,0 +1,47 @@
+import { instagramEmbedUrl, thumbnailFromEmbedHtml } from "@/lib/instagram";
+import { supabase } from "@/lib/supabase";
+
+const MAX_BYTES = 5 * 1024 * 1024;
+// Instagram serves its embed page to browsers, so the request looks like one.
+const BROWSER_HEADERS = {
+  "user-agent":
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+  "accept-language": "en-US,en;q=0.9",
+};
+
+function fail(status: number, message: string): Response {
+  return Response.json({ error: message }, { status });
+}
+
+/**
+ * Returns the still of an Instagram video as an image, for the recipe form to copy into storage.
+ * Done here because the browser cannot read Instagram's pages, and Instagram's image links expire after a few days.
+ * Only signed-in users can call it, so strangers cannot use the site to fetch from Instagram.
+ */
+export async function GET(request: Request): Promise<Response> {
+  const token = request.headers.get("authorization")?.replace(/^Bearer /, "");
+  if (!token || (await supabase.auth.getUser(token)).error) {
+    return fail(401, "Sign in first.");
+  }
+  const link = new URL(request.url).searchParams.get("url") ?? "";
+  const embedUrl = instagramEmbedUrl(link);
+  if (!embedUrl) {
+    return fail(400, "Not an Instagram post or reel link.");
+  }
+
+  const page = await fetch(`${embedUrl}/`, { headers: BROWSER_HEADERS, cache: "no-store" });
+  const imageUrl = page.ok ? thumbnailFromEmbedHtml(await page.text()) : null;
+  if (!imageUrl) {
+    return fail(502, "Instagram did not give a thumbnail for that video.");
+  }
+  const image = await fetch(imageUrl, { headers: BROWSER_HEADERS, cache: "no-store" });
+  const type = image.headers.get("content-type") ?? "";
+  if (!image.ok || !type.startsWith("image/")) {
+    return fail(502, "The thumbnail could not be downloaded.");
+  }
+  const bytes = await image.arrayBuffer();
+  if (bytes.byteLength > MAX_BYTES) {
+    return fail(502, "The thumbnail is too large.");
+  }
+  return new Response(bytes, { headers: { "content-type": type, "cache-control": "no-store" } });
+}

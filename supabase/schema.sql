@@ -11,6 +11,7 @@ create table recipes (
   tags text[] not null default '{}',
   instagram_url text,
   photos text[] not null default '{}',
+  video_thumbnail text, -- still from the Instagram video, shown when there are no photos
   favorite boolean not null default false,
   created_at timestamptz not null default now()
 );
@@ -22,3 +23,6 @@ create policy "signed-in writes" on recipes for all to authenticated using (true
 
 insert into storage.buckets (id, name, public) values ('photos', 'photos', true);
 create policy "signed-in uploads" on storage.objects for insert to authenticated with check (bucket_id = 'photos');
+
+-- Added Dec 2026. On a database made before then, run this once:
+-- alter table recipes add column video_thumbnail text;

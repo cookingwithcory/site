@@ -11,7 +11,7 @@ const MAX_PHOTOS = 2;
 const MAX_PHOTO_PIXELS = 1600;
 
 /** Scales a photo down to 1600px on its long side, because iPad photos run 3 to 5 MB each. */
-async function shrink(file: File): Promise<Blob> {
+async function shrink(file: Blob): Promise<Blob> {
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, MAX_PHOTO_PIXELS / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
@@ -27,13 +27,33 @@ async function shrink(file: File): Promise<Blob> {
   });
 }
 
-async function upload(file: File): Promise<string> {
+async function upload(file: Blob): Promise<string> {
   const path = `${crypto.randomUUID()}.jpg`;
   const { error } = await supabase.storage.from("photos").upload(path, await shrink(file), { contentType: "image/jpeg" });
   if (error) {
     throw new Error(error.message);
   }
   return supabase.storage.from("photos").getPublicUrl(path).data.publicUrl;
+}
+
+/**
+ * Copies the Instagram video's still into storage and returns its address, or null if Instagram would not give it.
+ * The recipe saves either way; without a still or a photo the card keeps its letter.
+ */
+async function grabVideoThumbnail(instagramUrl: string): Promise<string | null> {
+  try {
+    const { data } = await supabase.auth.getSession();
+    const token = data.session?.access_token;
+    if (!token) {
+      return null;
+    }
+    const response = await fetch(`/api/instagram-thumbnail?url=${encodeURIComponent(instagramUrl)}`, {
+      headers: { authorization: `Bearer ${token}` },
+    });
+    return response.ok ? await upload(await response.blob()) : null;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -78,6 +98,13 @@ export function RecipeForm({ recipe }: { recipe?: Recipe }) {
       }
       const files =(form.getAll("photos") as File[]).filter((file) => file.size > 0);
       const uploaded = await Promise.all(files.slice(0, MAX_PHOTOS - photos.length).map(upload));
+      // Fetched again only for a new link, or when an earlier try got nothing.
+      const keepThumbnail = instagramUrl === recipe?.instagram_url && recipe?.video_thumbnail;
+      const videoThumbnail = !instagramUrl
+        ? null
+        : keepThumbnail
+          ? (recipe?.video_thumbnail ?? null)
+          : await grabVideoThumbnail(instagramUrl);
       const values = {
         title: String(form.get("title")).trim(),
         description: String(form.get("description")).trim() || null,
@@ -89,6 +116,7 @@ export function RecipeForm({ recipe }: { recipe?: Recipe }) {
         tags: String(form.get("tags")).split(",").map((tag) => tag.trim().toLowerCase()).filter(Boolean),
         instagram_url: instagramUrl || null,
         photos: [...photos, ...uploaded],
+        video_thumbnail: videoThumbnail,
         favorite: form.get("favorite") === "on",
       };
       const request = recipe
@@ -176,6 +204,16 @@ export function RecipeForm({ recipe }: { recipe?: Recipe }) {
             </li>
           ))}
         </ul>
+        {photos.length === 0 && recipe?.video_thumbnail && (
+          <div className="mt-2 flex items-center gap-4">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={recipe.video_thumbnail} alt="" className="h-28 w-28 rounded-lg object-cover" />
+            <p className="text-base text-navy/70">From the Instagram video. Shown until you add a photo.</p>
+          </div>
+        )}
+        {photos.length === 0 && !recipe?.video_thumbnail && (
+          <p className="mt-1 text-base text-navy/70">With no photo, the Instagram video&apos;s thumbnail is used.</p>
+        )}
         {photos.length < MAX_PHOTOS && (
           <input name="photos" type="file" accept="image/*" multiple aria-label="Add photos"
             className="mt-2 block file:mr-4 file:rounded-lg file:border-0 file:bg-navy file:px-5 file:py-3 file:text-lg file:font-semibold file:text-white"
