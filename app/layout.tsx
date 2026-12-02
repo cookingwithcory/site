@@ -66,16 +66,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 href="https://www.instagram.com/coryunhski/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 hover:text-navy hover:underline"
+                aria-label="Cory on Instagram"
+                title="Cory on Instagram"
+                className="flex items-center hover:text-navy"
               >
                 <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <rect x="3" y="3" width="18" height="18" rx="5" />
                   <circle cx="12" cy="12" r="4" />
                   <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
                 </svg>
-                <span>
-                  <span className="sr-only">Cory on Instagram, </span>@coryunhski
-                </span>
               </a>
               <SignInOut />
             </div>
