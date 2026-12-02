@@ -17,13 +17,15 @@ export function recipeSchema(recipe: Recipe, pageUrl: string, embedUrl: string |
     recipe.prep_minutes !== null || recipe.cook_minutes !== null
       ? (recipe.prep_minutes ?? 0) + (recipe.cook_minutes ?? 0)
       : null;
+  // Same rule as coverPhoto in lib/photos.ts, written out so the node tests can load this file.
+  const cover = recipe.photos[0] ?? recipe.video_thumbnail ?? null;
   const schema: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Recipe",
     name: recipe.title,
     url: pageUrl,
     description: recipe.description ?? undefined,
-    image: recipe.photos.length > 0 ? recipe.photos : undefined,
+    image: recipe.photos.length > 0 ? recipe.photos : cover ? [cover] : undefined,
     author: { "@type": "Person", name: "Cory" },
     datePublished: recipe.created_at,
     prepTime: duration(recipe.prep_minutes),
@@ -38,13 +40,13 @@ export function recipeSchema(recipe: Recipe, pageUrl: string, embedUrl: string |
       text,
     })),
   };
-  // Google needs a thumbnail for a video, so the video is listed only for recipes with a photo.
-  if (embedUrl && recipe.instagram_url && recipe.photos[0]) {
+  // Google needs a thumbnail for a video, so the video is listed only for recipes with a photo or video still.
+  if (embedUrl && recipe.instagram_url && cover) {
     schema.video = {
       "@type": "VideoObject",
       name: recipe.title,
       description: recipe.description ?? `Cory makes ${recipe.title}`,
-      thumbnailUrl: recipe.photos[0],
+      thumbnailUrl: cover,
       uploadDate: recipe.created_at,
       embedUrl,
       contentUrl: recipe.instagram_url,

@@ -7,19 +7,22 @@ import { CookMode } from "@/components/CookMode";
 import { PrintButton } from "@/components/PrintButton";
 import { ShareButton } from "@/components/ShareButton";
 import { instagramEmbedUrl } from "@/lib/instagram";
+import { coverPhoto } from "@/lib/photos";
 import { jsonLd, recipeSchema } from "@/lib/recipeSchema";
 import { supabase, type Recipe } from "@/lib/supabase";
 
-/** Title, description and first photo for link previews in texts, Facebook and other apps. */
+/** Title, description and first photo (or the video still) for link previews in texts, Facebook and other apps. */
 export async function generateMetadata({ params }: PageProps<"/recipes/[id]">): Promise<Metadata> {
   const { id } = await params;
-  const { data } = await supabase.from("recipes").select("title, description, photos").eq("id", id).maybeSingle();
+  const { data } = await supabase.from("recipes").select("*").eq("id", id).maybeSingle();
   if (!data) {
     return {};
   }
-  const recipe = data as Pick<Recipe, "title" | "description" | "photos">;
+  // All columns, so this still works before video_thumbnail is added in Supabase.
+  const recipe = data as Recipe;
   const description = recipe.description ?? `${recipe.title}, a recipe from Cooking With Cory`;
-  const images = recipe.photos[0] ? [{ url: recipe.photos[0], alt: recipe.title }] : undefined;
+  const cover = coverPhoto(recipe);
+  const images = cover ? [{ url: cover, alt: recipe.title }] : undefined;
   return {
     title: `${recipe.title} | Cooking With Cory`,
     description,
