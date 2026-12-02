@@ -1,4 +1,4 @@
-import { instagramEmbedUrl, thumbnailFromEmbedHtml } from "@/lib/instagram";
+import { describePage, instagramEmbedUrl, thumbnailFromEmbedHtml } from "@/lib/instagram";
 import { supabase } from "@/lib/supabase";
 
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -29,13 +29,26 @@ export async function GET(request: Request): Promise<Response> {
     return fail(400, "Not an Instagram post or reel link.");
   }
 
-  const page = await fetch(`${embedUrl}/`, { headers: BROWSER_HEADERS, cache: "no-store" });
-  if (!page.ok) {
-    return fail(502, `Instagram refused the video page (status ${page.status}).`);
+  // Instagram serves two versions of the player page; the captioned one sometimes carries more of the post.
+  let imageUrl: string | null = null;
+  const seen: string[] = [];
+  for (const pageUrl of [`${embedUrl}/`, `${embedUrl}/captioned/`]) {
+    const page = await fetch(pageUrl, { headers: BROWSER_HEADERS, cache: "no-store" });
+    if (!page.ok) {
+      seen.push(`status ${page.status}`);
+      continue;
+    }
+    const html = await page.text();
+    imageUrl = thumbnailFromEmbedHtml(html);
+    if (imageUrl) {
+      break;
+    }
+    seen.push(describePage(html));
+    // The start of the page goes to the Vercel function log, to see what Instagram sent instead.
+    console.log(`instagram-thumbnail: no still in ${pageUrl}:`, html.slice(0, 2000));
   }
-  const imageUrl = thumbnailFromEmbedHtml(await page.text());
   if (!imageUrl) {
-    return fail(502, "Instagram's video page had no thumbnail in it.");
+    return fail(502, `Instagram's video page had no thumbnail in it (${seen.join("; ")}).`);
   }
   const image = await fetch(imageUrl, { headers: BROWSER_HEADERS, cache: "no-store" });
   const type = image.headers.get("content-type") ?? "";
