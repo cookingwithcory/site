@@ -30,14 +30,17 @@ export async function GET(request: Request): Promise<Response> {
   }
 
   const page = await fetch(`${embedUrl}/`, { headers: BROWSER_HEADERS, cache: "no-store" });
-  const imageUrl = page.ok ? thumbnailFromEmbedHtml(await page.text()) : null;
+  if (!page.ok) {
+    return fail(502, `Instagram refused the video page (status ${page.status}).`);
+  }
+  const imageUrl = thumbnailFromEmbedHtml(await page.text());
   if (!imageUrl) {
-    return fail(502, "Instagram did not give a thumbnail for that video.");
+    return fail(502, "Instagram's video page had no thumbnail in it.");
   }
   const image = await fetch(imageUrl, { headers: BROWSER_HEADERS, cache: "no-store" });
   const type = image.headers.get("content-type") ?? "";
   if (!image.ok || !type.startsWith("image/")) {
-    return fail(502, "The thumbnail could not be downloaded.");
+    return fail(502, `The thumbnail could not be downloaded (status ${image.status}).`);
   }
   const bytes = await image.arrayBuffer();
   if (bytes.byteLength > MAX_BYTES) {

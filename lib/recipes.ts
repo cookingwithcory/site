@@ -13,7 +13,10 @@ export async function getAllRecipes(): Promise<Recipe[]> {
   cacheTag(RECIPES_TAG);
   cacheLife("hours");
   // shortcut: loads every recipe and searches in code, move search to SQL and add paging past a few hundred recipes
-  const { data, error } = await supabase.from("recipes").select("*").order("created_at", { ascending: false });
+  const { data, error } = await supabase.from("recipes").select("*").order("created_at", { ascending: false })
+    // Recipes added together share a created_at. Without a second key Postgres returns those in storage order,
+    // which changes when a row is saved, so a saved recipe could drop out of "Recent recipes".
+    .order("title");
   if (error) {
     throw new Error(error.message);
   }

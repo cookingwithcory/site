@@ -37,22 +37,26 @@ async function upload(file: Blob): Promise<string> {
 }
 
 /**
- * Copies the Instagram video's still into storage and returns its address, or null if Instagram would not give it.
+ * Copies the Instagram video's still into storage. Returns its address, or why it could not be had.
  * The recipe saves either way; without a still or a photo the card keeps its letter.
  */
-async function grabVideoThumbnail(instagramUrl: string): Promise<string | null> {
+async function grabVideoThumbnail(instagramUrl: string): Promise<{ url: string } | { problem: string }> {
   try {
     const { data } = await supabase.auth.getSession();
     const token = data.session?.access_token;
     if (!token) {
-      return null;
+      return { problem: "You are signed out." };
     }
     const response = await fetch(`/api/instagram-thumbnail?url=${encodeURIComponent(instagramUrl)}`, {
       headers: { authorization: `Bearer ${token}` },
     });
-    return response.ok ? await upload(await response.blob()) : null;
-  } catch {
-    return null;
+    if (!response.ok) {
+      const body = await response.json().catch(() => null);
+      return { problem: `${body?.error ?? "The site could not reach Instagram."} (${response.status})` };
+    }
+    return { url: await upload(await response.blob()) };
+  } catch (caught) {
+    return { problem: caught instanceof Error ? caught.message : "Something went wrong." };
   }
 }
 
@@ -100,11 +104,18 @@ export function RecipeForm({ recipe }: { recipe?: Recipe }) {
       const uploaded = await Promise.all(files.slice(0, MAX_PHOTOS - photos.length).map(upload));
       // Fetched again only for a new link, or when an earlier try got nothing.
       const keepThumbnail = instagramUrl === recipe?.instagram_url && recipe?.video_thumbnail;
-      const videoThumbnail = !instagramUrl
-        ? null
-        : keepThumbnail
-          ? (recipe?.video_thumbnail ?? null)
-          : await grabVideoThumbnail(instagramUrl);
+      let videoThumbnail: string | null = null;
+      let thumbnailProblem = "";
+      if (keepThumbnail) {
+        videoThumbnail = recipe?.video_thumbnail ?? null;
+      } else if (instagramUrl) {
+        const grabbed = await grabVideoThumbnail(instagramUrl);
+        if ("url" in grabbed) {
+          videoThumbnail = grabbed.url;
+        } else {
+          thumbnailProblem = grabbed.problem;
+        }
+      }
       const values = {
         title: String(form.get("title")).trim(),
         description: String(form.get("description")).trim() || null,
@@ -127,6 +138,10 @@ export function RecipeForm({ recipe }: { recipe?: Recipe }) {
         throw new Error(saveError.message);
       }
       await refreshHomepage();
+      // Only worth saying when the card has nothing else to show.
+      if (thumbnailProblem && photos.length + uploaded.length === 0) {
+        window.alert(`Saved. The Instagram thumbnail could not be added: ${thumbnailProblem}`);
+      }
       router.push(`/recipes/${data.id}`);
     } catch (caught) {
       // The typed text stays in the form, so a failed save loses nothing.
