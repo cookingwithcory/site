@@ -25,6 +25,7 @@ Recipe site with Instagram video players. Next.js on Vercel, Supabase for data, 
 - Ingredients and directions take one item per line.
 - The Instagram link is the post or reel URL from Instagram's Share menu. The post must be public.
 - Saving a recipe with an Instagram link copies the video's thumbnail into storage. Cards and link previews use it when the recipe has no photo. Instagram has no supported way to get it, so if Instagram changes its embed page the save still works and the card shows the letter.
+- Instagram's cover is often not the food, so the form can also take a cover from the video itself: choose the video file, slide to a shot of the dish, and tap Use this frame. Only that frame is uploaded, and it wins over Instagram's cover. Photos still come first.
 
 ## Test
 
