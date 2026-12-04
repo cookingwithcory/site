@@ -2,15 +2,20 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { coverCrop } from "@/lib/photos";
+
 /** Where the picker starts: near the end, where a cooking video usually shows the finished dish. */
 const START_AT = 0.85;
 
-/** Draws the video's current frame and returns it as a JPEG. */
-function captureFrame(video: HTMLVideoElement): Promise<Blob> {
+/** Draws the 4:3 part of the video's current frame that the recipe cards show, and returns it as a JPEG. */
+function captureFrame(video: HTMLVideoElement, verticalPercent: number): Promise<Blob> {
+  const crop = coverCrop(video.videoWidth, video.videoHeight, verticalPercent);
   const canvas = document.createElement("canvas");
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
-  canvas.getContext("2d")!.drawImage(video, 0, 0, canvas.width, canvas.height);
+  canvas.width = Math.round(crop.width);
+  canvas.height = Math.round(crop.height);
+  canvas.getContext("2d")!.drawImage(
+    video, crop.x, crop.y, crop.width, crop.height, 0, 0, canvas.width, canvas.height,
+  );
   return new Promise((resolve, reject) => {
     canvas.toBlob(
       (blob) => (blob ? resolve(blob) : reject(new Error("That frame could not be read."))),
@@ -29,6 +34,8 @@ export function VideoFramePicker({ onPick }: { onPick: (frame: Blob | null) => v
   const [source, setSource] = useState("");
   const [duration, setDuration] = useState(0);
   const [time, setTime] = useState(0);
+  // Where the card's 4:3 window sits on a tall video: 0 top, 100 bottom. 50 is what the cards showed before.
+  const [vertical, setVertical] = useState(50);
   const [picked, setPicked] = useState("");
   const [problem, setProblem] = useState("");
 
@@ -48,6 +55,7 @@ export function VideoFramePicker({ onPick }: { onPick: (frame: Blob | null) => v
     const file = event.target.files?.[0];
     setProblem("");
     setDuration(0);
+    setVertical(50);
     setSource(file ? URL.createObjectURL(file) : "");
   }
 
@@ -67,7 +75,7 @@ export function VideoFramePicker({ onPick }: { onPick: (frame: Blob | null) => v
 
   async function useFrame(): Promise<void> {
     try {
-      const frame = await captureFrame(videoRef.current!);
+      const frame = await captureFrame(videoRef.current!, vertical);
       setPicked(URL.createObjectURL(frame));
       setSource("");
       onPick(frame);
@@ -84,7 +92,7 @@ export function VideoFramePicker({ onPick }: { onPick: (frame: Blob | null) => v
   return (
     <div className="mt-4">
       <p>Cover from the video (optional)</p>
-      <p className="text-base text-navy/70">Choose the video from your photos and slide to the best shot of the food.</p>
+      <p className="text-base text-navy/70">Choose the video from your photos, slide to the best shot of the food, then move it up or down to frame it.</p>
       {picked && (
         <div className="mt-2 flex items-center gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -104,16 +112,28 @@ export function VideoFramePicker({ onPick }: { onPick: (frame: Blob | null) => v
       )}
       {source && (
         <div className="mt-3 max-w-sm">
-          <video
-            ref={videoRef}
-            src={source}
-            muted
-            playsInline
-            preload="auto"
-            onLoadedMetadata={loaded}
-            onError={() => setProblem("This video can't be opened in this browser. Try Safari, or add a photo instead.")}
-            className="w-full rounded-lg bg-black"
-          />
+          <div className="flex gap-3">
+            {/* Same 4:3 window and cropping as the recipe cards, so what shows here is what gets saved. */}
+            <video
+              ref={videoRef}
+              src={source}
+              muted
+              playsInline
+              preload="auto"
+              onLoadedMetadata={loaded}
+              onError={() => setProblem("This video can't be opened in this browser. Try Safari, or add a photo instead.")}
+              style={{ objectPosition: `50% ${vertical}%` }}
+              className="aspect-4/3 min-w-0 flex-1 rounded-lg bg-black object-cover"
+            />
+            {duration > 0 && (
+              <input type="range" min={0} max={100} step={1} value={vertical}
+                onChange={(event) => setVertical(Number(event.target.value))}
+                aria-label="Move the frame up or down" aria-orientation="vertical"
+                style={{ writingMode: "vertical-lr" }}
+                className="w-8"
+              />
+            )}
+          </div>
           {duration > 0 && (
             <>
               <input type="range" min={0} max={duration} step={0.1} value={time} onChange={seek}
