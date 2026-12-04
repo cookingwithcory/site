@@ -11,7 +11,7 @@ export function SignInOut() {
 
   async function signOut(): Promise<void> {
     await supabase.auth.signOut();
-    // Full page load so the header's "Add recipe" link disappears too.
+    // Full page load so the header's "Admin" link disappears too.
     window.location.assign("/");
   }
 

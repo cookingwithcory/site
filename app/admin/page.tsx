@@ -1,5 +1,10 @@
-import { RecipeForm } from "@/components/RecipeForm";
+import type { Metadata } from "next";
+import { AdminRecipes } from "@/components/AdminRecipes";
 
-export default function NewRecipePage() {
-  return <RecipeForm />;
+export const metadata: Metadata = {
+  title: "Admin | Cooking With Cory",
+};
+
+export default function AdminPage() {
+  return <AdminRecipes />;
 }

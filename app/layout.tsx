@@ -54,7 +54,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 Search
               </button>
             </form>
-            <AdminLink href="/admin">Add recipe</AdminLink>
+            <AdminLink href="/admin">Admin</AdminLink>
           </div>
         </header>
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 print:max-w-none print:p-0">{children}</main>
