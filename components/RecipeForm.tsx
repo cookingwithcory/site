@@ -166,7 +166,7 @@ export function RecipeForm({ recipe }: { recipe?: Recipe }) {
       return;
     }
     await refreshHomepage();
-    router.push("/");
+    router.push("/admin");
   }
 
   return (

@@ -21,7 +21,8 @@ Recipe site with Instagram video players. Next.js on Vercel, Supabase for data, 
 
 ## Using it
 
-- "Sign in" is in the page footer. After sign in, "Add recipe" shows in the header and "Edit" shows on each recipe.
+- "Sign in" is in the page footer. After sign in, "Admin" shows in the header and "Edit" shows on each recipe.
+- The Admin page lists recipes that need a photo, tags or times, then every recipe in a table. Search it, filter it, sort it by a column name, star favorites, or select several recipes to tag, favorite or delete them together. "Add recipe" is at the top.
 - Ingredients and directions take one item per line.
 - The Instagram link is the post or reel URL from Instagram's Share menu. The post must be public.
 - Saving a recipe with an Instagram link copies the video's thumbnail into storage. Cards and link previews use it when the recipe has no photo. Instagram has no supported way to get it, so if Instagram changes its embed page the save still works and the card shows the letter.
@@ -29,4 +30,4 @@ Recipe site with Instagram video players. Next.js on Vercel, Supabase for data, 
 
 ## Test
 
-`npm test` checks the Instagram link parser.
+`npm test` checks the Instagram link parser, search, and the Admin page's lists.
