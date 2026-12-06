@@ -81,6 +81,8 @@ export function RecipeForm({ recipe }: { recipe?: Recipe }) {
   const router = useRouter();
   const [photos, setPhotos] = useState<string[]>(recipe?.photos ?? []);
   const [pickedFrame, setPickedFrame] = useState<Blob | null>(null);
+  // The saved video cover, until Cory replaces it with a frame or removes it.
+  const [thumbnail, setThumbnail] = useState<string | null>(recipe?.video_thumbnail ?? null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -104,15 +106,15 @@ export function RecipeForm({ recipe }: { recipe?: Recipe }) {
       }
       const files =(form.getAll("photos") as File[]).filter((file) => file.size > 0);
       const uploaded = await Promise.all(files.slice(0, MAX_PHOTOS - photos.length).map(upload));
-      // A frame Cory picked wins. Otherwise Instagram's cover is fetched again only for a new link,
-      // or when an earlier try got nothing.
-      const keepThumbnail = instagramUrl === recipe?.instagram_url && recipe?.video_thumbnail;
+      // A frame Cory picked wins. Instagram's cover is fetched only for a new link, so a cover Cory removed
+      // stays removed when the recipe is saved again.
+      const newLink = instagramUrl !== (recipe?.instagram_url ?? "");
       let videoThumbnail: string | null = null;
       let thumbnailProblem = "";
       if (pickedFrame) {
         videoThumbnail = await upload(pickedFrame);
-      } else if (keepThumbnail) {
-        videoThumbnail = recipe?.video_thumbnail ?? null;
+      } else if (!newLink) {
+        videoThumbnail = thumbnail;
       } else if (instagramUrl) {
         const grabbed = await grabVideoThumbnail(instagramUrl);
         if ("url" in grabbed) {
@@ -224,14 +226,7 @@ export function RecipeForm({ recipe }: { recipe?: Recipe }) {
             </li>
           ))}
         </ul>
-        {photos.length === 0 && !pickedFrame && recipe?.video_thumbnail && (
-          <div className="mt-2 flex items-center gap-4">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={recipe.video_thumbnail} alt="" className="h-28 w-28 rounded-lg object-cover" />
-            <p className="text-base text-navy/70">From the video. Shown until you add a photo.</p>
-          </div>
-        )}
-        {photos.length === 0 && !pickedFrame && !recipe?.video_thumbnail && (
+        {photos.length === 0 && !pickedFrame && !thumbnail && !recipe && (
           <p className="mt-1 text-base text-navy/70">With no photo, the Instagram video&apos;s thumbnail is used.</p>
         )}
         {photos.length < MAX_PHOTOS && (
@@ -240,7 +235,19 @@ export function RecipeForm({ recipe }: { recipe?: Recipe }) {
           />
         )}
         {/* Photos come first on the card, so the picker is only offered without them. */}
-        {photos.length === 0 && <VideoFramePicker onPick={setPickedFrame} />}
+        {photos.length === 0 && (
+          <VideoFramePicker
+            saved={thumbnail}
+            onPick={(frame) => {
+              setPickedFrame(frame);
+              setThumbnail(null);
+            }}
+            onRemove={() => {
+              setPickedFrame(null);
+              setThumbnail(null);
+            }}
+          />
+        )}
       </fieldset>
 
       <label className="flex items-center gap-3">
