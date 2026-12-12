@@ -16,7 +16,7 @@ const oswald = Oswald({
   subsets: ["latin"],
 });
 
-// Vercel sets this to the production domain, so link previews get full addresses.
+// why: link previews need full addresses; Vercel sets this to the production domain.
 const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
   ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
   : "http://localhost:3000";

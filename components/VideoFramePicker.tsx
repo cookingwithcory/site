@@ -42,12 +42,12 @@ export function VideoFramePicker({ saved, onPick, onRemove }: {
   const [source, setSource] = useState("");
   const [duration, setDuration] = useState(0);
   const [time, setTime] = useState(0);
-  // Where the card's 4:3 window sits on a tall video: 0 top, 100 bottom. 50 is what the cards showed before.
+  /** Where the card's 4:3 window sits on a tall video: 0 top, 100 bottom. */
   const [vertical, setVertical] = useState(50);
   const [picked, setPicked] = useState("");
   const [problem, setProblem] = useState("");
 
-  // Object URLs hold the file in memory until they are let go.
+  // why: object URLs hold the file in memory until they are let go.
   useEffect(() => () => {
     if (source) {
       URL.revokeObjectURL(source);
@@ -105,7 +105,6 @@ export function VideoFramePicker({ saved, onPick, onRemove }: {
       <p className="text-base text-navy/70">Choose the video from your photos, slide to the best shot of the food, then move it up or down to frame it.</p>
       {shown && !source && (
         <div className="mt-2 flex items-center gap-4">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={shown} alt="" className="h-28 w-28 rounded-lg object-cover" />
           <div>
             <p className="text-base text-navy/70">
@@ -117,7 +116,7 @@ export function VideoFramePicker({ saved, onPick, onRemove }: {
           </div>
         </div>
       )}
-      {/* A new video's frame takes the place of the cover above, so there is only ever one. */}
+      {/* why: a new video's frame takes the place of the cover above, so there is only ever one. */}
       <input type="file" accept="video/*" onChange={chooseFile} onClick={(event) => { event.currentTarget.value = ""; }}
         aria-label={shown ? "Choose a video to replace the cover" : "Choose a video"}
         className="mt-2 block file:mr-4 file:rounded-lg file:border-0 file:bg-navy file:px-5 file:py-3 file:text-lg file:font-semibold file:text-white"
@@ -125,7 +124,7 @@ export function VideoFramePicker({ saved, onPick, onRemove }: {
       {source && (
         <div className="mt-3 max-w-sm">
           <div className="flex gap-3">
-            {/* Same 4:3 window and cropping as the recipe cards, so what shows here is what gets saved. */}
+            {/* why: same 4:3 window and cropping as the recipe cards, so what shows here is what gets saved. */}
             <video
               ref={videoRef}
               src={source}

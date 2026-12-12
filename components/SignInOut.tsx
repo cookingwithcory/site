@@ -6,12 +6,12 @@ import { useSignedIn } from "@/lib/useSignedIn";
 
 /** Footer link: "Sign in" for visitors, "Sign out" for a signed-in user. */
 export function SignInOut() {
-  // null until the session check finishes, so neither label flashes.
+  // why: null until the session check finishes, so neither label flashes.
   const signedIn = useSignedIn();
 
   async function signOut(): Promise<void> {
     await supabase.auth.signOut();
-    // Full page load so the header's "Admin" link disappears too.
+    // why: a full page load, so the header's "Admin" link disappears too.
     window.location.assign("/");
   }
 

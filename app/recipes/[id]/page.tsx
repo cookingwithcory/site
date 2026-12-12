@@ -18,7 +18,6 @@ export async function generateMetadata({ params }: PageProps<"/recipes/[id]">): 
   if (!data) {
     return {};
   }
-  // All columns, so this still works before video_thumbnail is added in Supabase.
   const recipe = data as Recipe;
   const description = recipe.description ?? `${recipe.title}, a recipe from Cooking With Cory`;
   const cover = coverPhoto(recipe);
@@ -51,7 +50,7 @@ export default function RecipePage({ params }: PageProps<"/recipes/[id]">) {
   );
 }
 
-// Vercel sets this to the production domain. Search engines want full addresses in recipe data.
+// why: search engines want full addresses in recipe data; Vercel sets this to the production domain.
 const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
   ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
   : "http://localhost:3000";
@@ -62,7 +61,7 @@ function lines(text: string): string[] {
 
 async function RecipeView({ params }: Pick<PageProps<"/recipes/[id]">, "params">) {
   const { id } = await params;
-  // A malformed id returns an error from Postgres, which is also a missing page.
+  // why: a malformed id returns a Postgres error, which is also a missing page.
   const { data } = await supabase.from("recipes").select("*").eq("id", id).maybeSingle();
   if (!data) {
     notFound();
@@ -116,12 +115,11 @@ async function RecipeView({ params }: Pick<PageProps<"/recipes/[id]">, "params">
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 print:hidden">
         {recipe.photos.map((photo) => (
-          // eslint-disable-next-line @next/next/no-img-element
           <img key={photo} src={photo} alt={recipe.title} className="w-full rounded-xl border border-silver" />
         ))}
       </div>
 
-      {/* Jump to recipe lands here, so the Cook mode button is right at hand. */}
+      {/* why: Jump to recipe lands here, so the Cook mode button is right at hand. */}
       <div id="recipe" className="mt-10 scroll-mt-6 print:hidden">
         <CookMode title={recipe.title} ingredients={lines(recipe.ingredients)} steps={lines(recipe.steps)} />
       </div>

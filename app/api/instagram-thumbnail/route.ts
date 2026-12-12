@@ -2,7 +2,7 @@ import { describePage, instagramEmbedUrl, thumbnailFromEmbedHtml } from "@/lib/i
 import { supabase } from "@/lib/supabase";
 
 const MAX_BYTES = 5 * 1024 * 1024;
-// Instagram serves its embed page to browsers, so the request looks like one.
+// see docs/adr/0001-instagram-stills.md
 const BROWSER_HEADERS = {
   "user-agent":
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
@@ -15,7 +15,6 @@ function fail(status: number, message: string): Response {
 
 /**
  * Returns the still of an Instagram video as an image, for the recipe form to copy into storage.
- * Done here because the browser cannot read Instagram's pages, and Instagram's image links expire after a few days.
  * Only signed-in users can call it, so strangers cannot use the site to fetch from Instagram.
  */
 export async function GET(request: Request): Promise<Response> {
@@ -29,7 +28,6 @@ export async function GET(request: Request): Promise<Response> {
     return fail(400, "Not an Instagram post or reel link.");
   }
 
-  // Instagram serves two versions of the player page; the captioned one sometimes carries more of the post.
   let imageUrl: string | null = null;
   const seen: string[] = [];
   for (const pageUrl of [`${embedUrl}/`, `${embedUrl}/captioned/`]) {
@@ -44,7 +42,6 @@ export async function GET(request: Request): Promise<Response> {
       break;
     }
     seen.push(describePage(html));
-    // The start of the page goes to the Vercel function log, to see what Instagram sent instead.
     console.log(`instagram-thumbnail: no still in ${pageUrl}:`, html.slice(0, 2000));
   }
   if (!imageUrl) {

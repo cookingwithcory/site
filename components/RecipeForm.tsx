@@ -62,15 +62,13 @@ async function grabVideoThumbnail(instagramUrl: string): Promise<{ url: string }
 }
 
 /**
- * Rebuilds the homepage and search after a save or delete. The recipe is already saved, so a failure here
- * is not shown: the homepage catches up on its own within an hour.
+ * Rebuilds the homepage and search after a save or delete.
+ * A failure is ignored, see docs/adr/0002-cached-recipe-list.md.
  */
 async function refreshHomepage(): Promise<void> {
   try {
     await refreshRecipes();
-  } catch {
-    // Nothing to do, see above.
-  }
+  } catch {}
 }
 
 function minutes(value: FormDataEntryValue | null): number | null {
@@ -81,7 +79,6 @@ export function RecipeForm({ recipe }: { recipe?: Recipe }) {
   const router = useRouter();
   const [photos, setPhotos] = useState<string[]>(recipe?.photos ?? []);
   const [pickedFrame, setPickedFrame] = useState<Blob | null>(null);
-  // The saved video cover, until Cory replaces it with a frame or removes it.
   const [thumbnail, setThumbnail] = useState<string | null>(recipe?.video_thumbnail ?? null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -106,8 +103,7 @@ export function RecipeForm({ recipe }: { recipe?: Recipe }) {
       }
       const files =(form.getAll("photos") as File[]).filter((file) => file.size > 0);
       const uploaded = await Promise.all(files.slice(0, MAX_PHOTOS - photos.length).map(upload));
-      // A frame Cory picked wins. Instagram's cover is fetched only for a new link, so a cover Cory removed
-      // stays removed when the recipe is saved again.
+      // why: a picked frame wins; Instagram's cover is fetched only for a new link, so a removed one stays gone.
       const newLink = instagramUrl !== (recipe?.instagram_url ?? "");
       let videoThumbnail: string | null = null;
       let thumbnailProblem = "";
@@ -145,13 +141,13 @@ export function RecipeForm({ recipe }: { recipe?: Recipe }) {
         throw new Error(saveError.message);
       }
       await refreshHomepage();
-      // Only worth saying when the card has nothing else to show.
+      // why: only worth saying when the card has nothing else to show.
       if (thumbnailProblem && photos.length + uploaded.length === 0) {
         window.alert(`Saved. The Instagram thumbnail could not be added: ${thumbnailProblem}`);
       }
       router.push(`/recipes/${data.id}`);
     } catch (caught) {
-      // The typed text stays in the form, so a failed save loses nothing.
+      // why: the typed text stays in the form, so a failed save loses nothing.
       setError(caught instanceof Error ? caught.message : "Saving failed. Try again.");
       setBusy(false);
     }
@@ -161,7 +157,7 @@ export function RecipeForm({ recipe }: { recipe?: Recipe }) {
     if (!recipe || !window.confirm(`Delete "${recipe.title}"? This cannot be undone.`)) {
       return;
     }
-    // shortcut: photo files stay in storage after a delete, clean the bucket if it nears 1 GB
+    // see #38
     const { error: deleteError } = await supabase.from("recipes").delete().eq("id", recipe.id);
     if (deleteError) {
       setError(deleteError.message);
@@ -218,7 +214,6 @@ export function RecipeForm({ recipe }: { recipe?: Recipe }) {
         <ul className="mt-2 flex gap-4">
           {photos.map((photo) => (
             <li key={photo} className="text-center">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={photo} alt="" className="h-28 w-28 rounded-lg object-cover" />
               <button type="button" onClick={() => setPhotos(photos.filter((kept) => kept !== photo))} className="mt-1 text-base text-red-700 underline">
                 Remove
@@ -234,7 +229,7 @@ export function RecipeForm({ recipe }: { recipe?: Recipe }) {
             className="mt-2 block file:mr-4 file:rounded-lg file:border-0 file:bg-navy file:px-5 file:py-3 file:text-lg file:font-semibold file:text-white"
           />
         )}
-        {/* Photos come first on the card, so the picker is only offered without them. */}
+        {/* why: photos come first on the card, so the picker is only offered without them. */}
         {photos.length === 0 && (
           <VideoFramePicker
             saved={thumbnail}

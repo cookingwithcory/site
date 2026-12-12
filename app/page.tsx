@@ -5,7 +5,6 @@ import type { Recipe } from "@/lib/supabase";
 
 const RECENT_COUNT = 12;
 
-// No search here, so the whole page is built ahead of time. Search and tag lists live at /search.
 export default async function Home() {
   const recipes = await getAllRecipes();
   const favorites = recipes.filter((recipe) => recipe.favorite);
@@ -13,7 +12,6 @@ export default async function Home() {
     <>
       <TagBar recipes={recipes} />
       <RecipeGrid title="Recent recipes" recipes={recipes.slice(0, RECENT_COUNT)} />
-      {/* Hidden until Cory ticks "One of my favorites" on at least one recipe. */}
       {favorites.length > 0 && <RecipeGrid title="Cory's favorites" recipes={favorites} />}
     </>
   );

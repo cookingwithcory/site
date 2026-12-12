@@ -11,7 +11,7 @@ type Checked = Pick<Recipe, "photos" | "video_thumbnail" | "instagram_url" | "ta
 export function recipeIssues(recipe: Checked): Issue[] {
   const issues: Issue[] = [];
   if (!coverPhoto(recipe)) {
-    // Saving the recipe again retries the Instagram still, so Edit is the fix either way.
+    // why: saving the recipe again retries the Instagram still, so Edit is the fix either way.
     issues.push({
       problem: recipe.instagram_url ? "No photo, and the video still could not be fetched" : "No photo",
       fix: "Add photo",
@@ -64,7 +64,7 @@ export function visibleRecipes<T extends Recipe>(recipes: T[], search: string, f
     } else {
       order = a.created_at.localeCompare(b.created_at);
     }
-    // Ties keep a fixed order, so rows do not jump about after a save.
+    // why: ties keep a fixed order, so rows do not jump about after a save.
     return order * direction || a.title.localeCompare(b.title);
   });
 }

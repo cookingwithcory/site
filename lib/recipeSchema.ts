@@ -17,7 +17,7 @@ export function recipeSchema(recipe: Recipe, pageUrl: string, embedUrl: string |
     recipe.prep_minutes !== null || recipe.cook_minutes !== null
       ? (recipe.prep_minutes ?? 0) + (recipe.cook_minutes ?? 0)
       : null;
-  // Same rule as coverPhoto in lib/photos.ts, written out so the node tests can load this file.
+  // see #40
   const cover = recipe.photos[0] ?? recipe.video_thumbnail ?? null;
   const schema: Record<string, unknown> = {
     "@context": "https://schema.org",
@@ -40,7 +40,7 @@ export function recipeSchema(recipe: Recipe, pageUrl: string, embedUrl: string |
       text,
     })),
   };
-  // Google needs a thumbnail for a video, so the video is listed only for recipes with a photo or video still.
+  // why: Google needs a thumbnail for a video, so the video is listed only for recipes with a photo or video still.
   if (embedUrl && recipe.instagram_url && cover) {
     schema.video = {
       "@type": "VideoObject",

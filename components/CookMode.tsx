@@ -19,10 +19,10 @@ export function CookMode({ title, ingredients, steps }: { title: string; ingredi
       try {
         lock = (await navigator.wakeLock?.request("screen")) ?? null;
       } catch {
-        // Low battery or an unsupported browser: cook mode still works, the screen may just dim.
+        // why: low battery or an unsupported browser: cook mode still works, the screen may just dim.
       }
     }
-    // The browser drops the lock when the tab is hidden, so take it again on return.
+    // why: the browser drops the lock when the tab is hidden, so take it again on return.
     function onVisible(): void {
       if (document.visibilityState === "visible") {
         void requestLock();
@@ -50,7 +50,7 @@ export function CookMode({ title, ingredients, steps }: { title: string; ingredi
     });
   }
 
-  // A plain function, not a component, so React keeps each checkbox between renders.
+  // why: a plain function, not a component, so React keeps each checkbox between renders.
   function item(id: string, text: string, number?: number) {
     const checked = done.has(id);
     return (

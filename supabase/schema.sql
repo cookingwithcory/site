@@ -18,11 +18,9 @@ create table recipes (
 
 alter table recipes enable row level security;
 create policy "anyone reads" on recipes for select using (true);
--- Every signed-in user can write, so public signups must stay disabled in Auth settings.
+-- see docs/adr/0003-sign-in-and-write-access.md
 create policy "signed-in writes" on recipes for all to authenticated using (true) with check (true);
 
 insert into storage.buckets (id, name, public) values ('photos', 'photos', true);
 create policy "signed-in uploads" on storage.objects for insert to authenticated with check (bucket_id = 'photos');
 
--- Changes after the first setup are in supabase/migrations. A new database needs none of them:
--- this file already includes them.

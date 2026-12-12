@@ -27,14 +27,12 @@ DATE=$(date -u +%Y-%m-%d)
 DUMP="${WORKDIR}/${NAME}-${DATE}.dump"
 KEY="supabase-backups/${NAME}/${DATE}/${NAME}-${DATE}.dump"
 
-# B2 region is the part of the endpoint after "s3." (e.g. us-west-004).
 B2_REGION=$(echo "${B2_ENDPOINT}" | sed -E 's#^https?://s3\.([^.]+)\.backblazeb2\.com/?$#\1#')
 
 export AWS_ACCESS_KEY_ID="${B2_KEY_ID}"
 export AWS_SECRET_ACCESS_KEY="${B2_APPLICATION_KEY}"
 export AWS_DEFAULT_REGION="${B2_REGION}"
-# Recent AWS CLI versions add CRC checksum headers to every upload by
-# default; Backblaze recommends sending them only when required.
+# why: recent AWS CLIs add CRC checksum headers to every upload; Backblaze wants them only when required.
 export AWS_REQUEST_CHECKSUM_CALCULATION=when_required
 export AWS_RESPONSE_CHECKSUM_VALIDATION=when_required
 

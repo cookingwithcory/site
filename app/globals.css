@@ -4,7 +4,7 @@
   --font-sans: var(--font-geist-sans);
   --font-display: var(--font-oswald);
   --color-navy: #041e42;
-  /* Silver is for borders and fills only. As text on white its contrast is 1.9 to 1. */
+  /* why: silver text on white has a 1.9 to 1 contrast, so silver is for borders and fills only. */
   --color-silver: #bbbcbc;
 }
 
@@ -25,7 +25,6 @@
     margin: 1.5cm;
   }
 
-  /* Keep each step and ingredient whole across a page break. */
   li {
     break-inside: avoid;
   }

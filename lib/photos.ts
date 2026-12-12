@@ -5,7 +5,6 @@ import type { Recipe } from "./supabase";
  * Null shows the letter placeholder.
  */
 export function coverPhoto(recipe: Pick<Recipe, "photos" | "video_thumbnail">): string | null {
-  // video_thumbnail is undefined until the column is added in Supabase.
   return recipe.photos[0] ?? recipe.video_thumbnail ?? null;
 }
 

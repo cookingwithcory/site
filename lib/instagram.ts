@@ -36,8 +36,7 @@ function largestInSrcset(srcset: string): string | null {
 
 /**
  * Finds the video's still in the HTML of an Instagram page, or returns null.
- * Instagram has no supported way to get it, so this looks in every place Instagram has been seen to put it,
- * and may stop working if Instagram changes its pages.
+ * See docs/adr/0001-instagram-stills.md.
  */
 export function thumbnailFromEmbedHtml(html: string): string | null {
   const candidates: string[] = [];
@@ -65,7 +64,7 @@ export function thumbnailFromEmbedHtml(html: string): string | null {
   if (ogImage) {
     candidates.push(decodeHtml(ogImage));
   }
-  // Data the page's scripts read, sometimes escaped more than once.
+  // why: data the page's scripts read, sometimes escaped more than once.
   const jsonKey = /\\*"(?:display_url|display_src|thumbnail_src|thumbnail_url)\\*"\s*:\s*\\*"(https:.+?)\\*"/g;
   for (const match of html.matchAll(jsonKey)) {
     candidates.push(unescapeJson(match[1]));

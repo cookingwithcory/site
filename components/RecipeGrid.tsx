@@ -17,7 +17,6 @@ export function RecipeGrid({ title, recipes }: { title: string; recipes: Recipe[
                 className="block overflow-hidden rounded-xl border border-silver bg-white transition hover:-translate-y-1 hover:shadow-lg"
               >
                 {cover ? (
-                  // eslint-disable-next-line @next/next/no-img-element
                   <img src={cover} alt="" loading="lazy" className="aspect-4/3 w-full object-cover" />
                 ) : (
                   <div aria-hidden className="flex aspect-4/3 w-full items-center justify-center bg-silver/30 font-display text-6xl">

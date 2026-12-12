@@ -1,0 +1,5 @@
+{
+  "lib/instagram.test.mjs": 1,
+  "lib/photos.test.mjs": 2,
+  "supabase/schema.sql": 3
+}

@@ -13,7 +13,7 @@ export default function LoginPage() {
     setBusy(true);
     const { error } = await supabase.auth.signInWithOtp({
       email,
-      // shouldCreateUser false: only the users added in the Supabase dashboard can sign in.
+      // see docs/adr/0003-sign-in-and-write-access.md
       options: { shouldCreateUser: false, emailRedirectTo: `${window.location.origin}/admin` },
     });
     setBusy(false);

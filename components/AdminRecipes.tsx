@@ -20,13 +20,11 @@ function addedOn(createdAt: string): string {
   return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: sameYear ? undefined : "numeric" });
 }
 
-/** The homepage and search are cached; a failure here only delays them, see refreshHomepage in RecipeForm. */
+/** Rebuilds the homepage and search. A failure is ignored, see docs/adr/0002-cached-recipe-list.md. */
 async function refreshHomepage(): Promise<void> {
   try {
     await refreshRecipes();
-  } catch {
-    // The homepage catches up on its own within an hour.
-  }
+  } catch {}
 }
 
 /** The admin home: recipes that need work, then every recipe in a table to search, sort and change. */
@@ -49,7 +47,7 @@ export function AdminRecipes() {
     if (!signedIn) {
       return;
     }
-    // Straight from the database, not the cached list, so a save shows here at once.
+    // why: the database, not the cached list, so a save shows here at once.
     supabase
       .from("recipes")
       .select("*")
@@ -70,7 +68,7 @@ export function AdminRecipes() {
   const needsWork = recipes.map((recipe) => ({ recipe, issues: recipeIssues(recipe) })).filter(({ issues }) => issues.length > 0);
   const attention = showAllAttention ? needsWork : needsWork.slice(0, ATTENTION_COUNT);
   const shown = visibleRecipes(recipes, search, filter, sort);
-  // Bulk actions reach only rows on screen, so a hidden recipe is never changed by surprise.
+  // why: bulk actions reach only rows on screen, so a hidden recipe is never changed by surprise.
   const picked = shown.filter((recipe) => selected.has(recipe.id));
   const allPicked = shown.length > 0 && picked.length === shown.length;
 
@@ -85,7 +83,6 @@ export function AdminRecipes() {
   }
 
   function sortBy(key: SortKey): void {
-    // Newest, favorites and photos first on the first click; A to Z for titles.
     setSort(sort.key === key ? { key, descending: !sort.descending } : { key, descending: key !== "title" });
   }
 
@@ -97,7 +94,7 @@ export function AdminRecipes() {
       updates.map(({ id, values }) => supabase.from("recipes").update(values).eq("id", id)),
     );
     const failed = results.find((result) => result.error);
-    // Some may have saved even if one failed, so show what each row holds now.
+    // why: some may have saved even if one failed, so show what each row holds now.
     const saved = new Map(updates.filter((_, index) => !results[index].error).map(({ id, values }) => [id, values]));
     setRecipes((current) => current!.map((recipe) => (saved.has(recipe.id) ? { ...recipe, ...saved.get(recipe.id) } : recipe)));
     if (failed?.error) {
@@ -127,7 +124,7 @@ export function AdminRecipes() {
     }
     setBusy(true);
     setError("");
-    // shortcut: photo files stay in storage after a delete, clean the bucket if it nears 1 GB
+    // see #38
     const ids = picked.map((recipe) => recipe.id);
     const { error: deleteError } = await supabase.from("recipes").delete().in("id", ids);
     if (deleteError) {
@@ -301,7 +298,6 @@ export function AdminRecipes() {
 function Thumbnail({ recipe }: { recipe: Recipe }) {
   const cover = coverPhoto(recipe);
   return cover ? (
-    // eslint-disable-next-line @next/next/no-img-element
     <img src={cover} alt="" loading="lazy" className="h-10 w-14 flex-none rounded-md object-cover" />
   ) : (
     <div aria-hidden className="flex h-10 w-14 flex-none items-center justify-center rounded-md bg-silver/30 font-display text-xl">
